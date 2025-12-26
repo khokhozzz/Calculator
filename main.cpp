@@ -87,7 +87,7 @@ pair <vector <dd>, vector <char>> TxtToBsExpr (string TxtExpr, int St, int Ed){
 
 int main(){
     string Inp;
-    cin >> Inp;
+    getline(cin, Inp);
     pair <vector <dd>, vector <char>> Expr = TxtToBsExpr(Inp, 0, Inp.length() - 1);
     dd Res = BsCalculator(Expr.first, Expr.second);
     cout << Res << endl;
