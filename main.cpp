@@ -6,6 +6,8 @@
 #define MAX_CAL_LEN 1001
 
 const char NumAlp[12] = "1234567890.";
+const char UpperAlp[27] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const char LowerAlp[27] = "abcdefghijklmnopqrstuvwxyz";
 char Func[MAX_CAL_LEN];
 
 using namespace std;
@@ -90,10 +92,10 @@ pair <vector <dd>, vector <char>> TxtToBsExpr (string TxtExpr, int St, int Ed){
     return {Num, Op};
 }
 
-int main(){
-    string Inp;
-    getline(cin, Inp);
-    pair <vector <dd>, vector <char>> Expr = TxtToBsExpr(Inp, 0, Inp.length() - 1);
-    dd Res = BsCalculator(Expr.first, Expr.second);
-    cout << Res << endl;
-}
+// int main(){
+//     string Inp;
+//     getline(cin, Inp);
+//     pair <vector <dd>, vector <char>> Expr = TxtToBsExpr(Inp, 0, Inp.length() - 1);
+//     dd Res = BsCalculator(Expr.first, Expr.second);
+//     cout << Res << endl;
+// }
