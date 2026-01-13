@@ -6,6 +6,7 @@
 #define MAX_CAL_LEN 1001
 
 const char NumAlp[12] = "1234567890.";
+char Func[MAX_CAL_LEN];
 
 using namespace std;
 
