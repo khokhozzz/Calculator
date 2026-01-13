@@ -59,37 +59,76 @@ dd BsCalculator(vector <dd> Num, vector <char> Op){
     return Res;
 }
 
-pair <vector <dd>, vector <char>> TxtToBsExpr (string TxtExpr, int St, int Ed){
+pair <dd, int> TxtToBsExpr (string TxtExpr, int St){
     vector <dd> Num(MAX_BASE);
     vector <char> Op(MAX_BASE);
-    int NumSt, NumEd, NumDot = -1;
     char NumSign = 1;
+
+    int NumSt, NumEd, NumDot = -1;
     int OpId = St - 1;
     int Id = St;
-    while (Id <= Ed){
+
+    dd Res;
+    
+    pair <dd, int> TmpRes; // first is Res, second is index
+    while (TxtExpr[Id] != ')'){
         NumSt = Id;
-        if (TxtExpr[Id] == ' '){
-            Id += 1;
-            continue;
-        }
         while (IsNumAlp(TxtExpr, Id))
         {
             if (TxtExpr[Id] == '.') NumDot = Id;
             Id += 1;
         }
+
         if (TxtExpr[Id] == '-') NumSign *= -1;
-        if (NumSt != Id){
+
+        if (TxtExpr[Id] == '('){
+            TmpRes = TxtToBsExpr(TxtExpr, Id);
+            Id = TmpRes.second;
+            OpId ++;
+            Num[OpId] = TmpRes.first * NumSign;
+            if (TxtExpr[Id] == '+' || TxtExpr[Id] == '/') Op[OpId] = TxtExpr[Id];
+            else Op[OpId] = '*';
+            NumSign = 1;
+        }
+
+        else if (NumSt != Id){
             if (NumDot == -1) NumDot = Id;
             OpId += 1;
             Num[OpId] = TxtToNum(TxtExpr, NumSt, Id - 1, NumDot) * NumSign;
             if (TxtExpr[Id] == '*' || TxtExpr[Id] == '/') Op[OpId] = TxtExpr[Id];
             else Op[OpId] = '+';
             NumDot = -1;
+            NumSign = 1;
         }
         Id += 1;
     }
-    Op[OpId + 1] = '\0';
-    return {Num, Op};
+    Res = BsCalculator(Num, Op);
+    return {Res, Id + 1};
+
+    // while (Id <= Ed){
+    //     NumSt = Id;
+    //     if (TxtExpr[Id] == ' '){
+    //         Id += 1;
+    //         continue;
+    //     }
+    //     while (IsNumAlp(TxtExpr, Id))
+    //     {
+    //         if (TxtExpr[Id] == '.') NumDot = Id;
+    //         Id += 1;
+    //     }
+    //     if (TxtExpr[Id] == '-') NumSign *= -1;
+    //     if (NumSt != Id){
+    //         if (NumDot == -1) NumDot = Id;
+    //         OpId += 1;
+    //         Num[OpId] = TxtToNum(TxtExpr, NumSt, Id - 1, NumDot) * NumSign;
+    //         if (TxtExpr[Id] == '*' || TxtExpr[Id] == '/') Op[OpId] = TxtExpr[Id];
+    //         else Op[OpId] = '+';
+    //         NumDot = -1;
+    //     }
+    //     Id += 1;
+    // }
+    // Op[OpId + 1] = '\0';
+    // return {Num, Op};
 }
 
 // int main(){
