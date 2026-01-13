@@ -65,6 +65,10 @@ pair <vector <dd>, vector <char>> TxtToBsExpr (string TxtExpr, int St, int Ed){
     int Id = St;
     while (Id <= Ed){
         NumSt = Id;
+        if (TxtExpr[Id] == ' '){
+            Id += 1;
+            continue;
+        }
         while (IsNumAlp(TxtExpr, Id))
         {
             if (TxtExpr[Id] == '.') NumDot = Id;
