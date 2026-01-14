@@ -84,7 +84,7 @@ pair <dd, int> TxtToBsExpr (string TxtExpr, int St){
     dd Res;
     
     pair <dd, int> TmpRes; // first is Res, second is index
-    while (TxtExpr[Id] != ')' && TxtExpr[Id] != '\0'){
+    while (TxtExpr[Id] != ')'){
         NumSt = Id;
         if (TxtExpr[Id] == '-') NumSign *= -1;
         while (IsNumAlp(TxtExpr, Id))
