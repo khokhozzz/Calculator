@@ -86,13 +86,13 @@ pair <dd, int> TxtToBsExpr (string TxtExpr, int St){
     pair <dd, int> TmpRes; // first is Res, second is index
     while (TxtExpr[Id] != ')' && TxtExpr[Id] != '\0'){
         NumSt = Id;
+        if (TxtExpr[Id] == '-') NumSign *= -1;
         while (IsNumAlp(TxtExpr, Id))
         {
             if (TxtExpr[Id] == '.') NumDot = Id;
             Id += 1;
         }
 
-        if (TxtExpr[Id] == '-') NumSign *= -1;
 
         if (NumSt != Id){
             if (NumDot == -1) NumDot = Id;
