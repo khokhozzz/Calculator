@@ -59,19 +59,32 @@ dd BsCalculator(vector <dd> Num, vector <char> Op){
     return Res;
 }
 
+void OpController(int Id, string &TxtExpr, int &OpId, vector<char> &Op){
+    OpId ++;
+    if (TxtExpr[Id] == '+' || TxtExpr[Id] == '*' || TxtExpr[Id] == '/'){
+        Op[OpId] = TxtExpr[Id];
+    }
+    else if (TxtExpr[Id] == '-' ){
+        Op[OpId] = '+';
+    }
+    else{
+        Op[OpId] = '*';
+    }
+}
+
 pair <dd, int> TxtToBsExpr (string TxtExpr, int St){
     vector <dd> Num(MAX_BASE);
     vector <char> Op(MAX_BASE);
     char NumSign = 1;
 
     int NumSt, NumEd, NumDot = -1;
-    int OpId = St - 1;
+    int OpId = - 1;
     int Id = St;
 
     dd Res;
     
     pair <dd, int> TmpRes; // first is Res, second is index
-    while (TxtExpr[Id] != ')'){
+    while (TxtExpr[Id] != ')' && TxtExpr[Id] != '\0'){
         NumSt = Id;
         while (IsNumAlp(TxtExpr, Id))
         {
@@ -81,60 +94,35 @@ pair <dd, int> TxtToBsExpr (string TxtExpr, int St){
 
         if (TxtExpr[Id] == '-') NumSign *= -1;
 
-        if (TxtExpr[Id] == '('){
-            TmpRes = TxtToBsExpr(TxtExpr, Id);
-            Id = TmpRes.second;
-            OpId ++;
-            Num[OpId] = TmpRes.first * NumSign;
-            if (TxtExpr[Id] == '+' || TxtExpr[Id] == '/') Op[OpId] = TxtExpr[Id];
-            else Op[OpId] = '*';
-            NumSign = 1;
-        }
-
-        else if (NumSt != Id){
+        if (NumSt != Id){
             if (NumDot == -1) NumDot = Id;
-            OpId += 1;
+            OpController(Id, TxtExpr, OpId, Op);
             Num[OpId] = TxtToNum(TxtExpr, NumSt, Id - 1, NumDot) * NumSign;
-            if (TxtExpr[Id] == '*' || TxtExpr[Id] == '/') Op[OpId] = TxtExpr[Id];
-            else Op[OpId] = '+';
             NumDot = -1;
             NumSign = 1;
+            Id --;
+
         }
+        else if (TxtExpr[Id] == '('){
+            TmpRes = TxtToBsExpr(TxtExpr, Id + 1);
+            Id = TmpRes.second;
+            OpController(Id, TxtExpr, OpId, Op);
+            Num[OpId] = TmpRes.first * NumSign;
+            NumSign = 1;
+            Id --;
+        }
+
         Id += 1;
     }
+    Op[OpId + 1] = '\0';
     Res = BsCalculator(Num, Op);
     return {Res, Id + 1};
-
-    // while (Id <= Ed){
-    //     NumSt = Id;
-    //     if (TxtExpr[Id] == ' '){
-    //         Id += 1;
-    //         continue;
-    //     }
-    //     while (IsNumAlp(TxtExpr, Id))
-    //     {
-    //         if (TxtExpr[Id] == '.') NumDot = Id;
-    //         Id += 1;
-    //     }
-    //     if (TxtExpr[Id] == '-') NumSign *= -1;
-    //     if (NumSt != Id){
-    //         if (NumDot == -1) NumDot = Id;
-    //         OpId += 1;
-    //         Num[OpId] = TxtToNum(TxtExpr, NumSt, Id - 1, NumDot) * NumSign;
-    //         if (TxtExpr[Id] == '*' || TxtExpr[Id] == '/') Op[OpId] = TxtExpr[Id];
-    //         else Op[OpId] = '+';
-    //         NumDot = -1;
-    //     }
-    //     Id += 1;
-    // }
-    // Op[OpId + 1] = '\0';
-    // return {Num, Op};
 }
 
-// int main(){
-//     string Inp;
-//     getline(cin, Inp);
-//     pair <vector <dd>, vector <char>> Expr = TxtToBsExpr(Inp, 0, Inp.length() - 1);
-//     dd Res = BsCalculator(Expr.first, Expr.second);
-//     cout << Res << endl;
-// }
+int main(){
+    string Inp;
+    getline(cin, Inp);
+    Inp += ')';
+    pair <dd, int> Expr = TxtToBsExpr(Inp, 0);
+    cout << Expr.first << endl;
+}
