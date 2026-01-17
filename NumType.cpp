@@ -7,14 +7,37 @@
 
 using namespace std;
 
-class BigNum {
+class PreciseFloat {
 private:
     char Sign;
     char Exp;
     char Frac[MAX_BASE];
+    void __ShiftLeft(PreciseFloat &Num){
+        int ptr = 0;
+        while (Frac[ptr] == 0)
+        {
+            ptr ++;
+        }
+        Exp -= ptr;
+        for (int id = ptr; id < MAX_BASE; id++){
+            Frac[id - ptr] = Frac[id];
+        }
+    }
 
 public:
+    // PreciseFloat Sum(PreciseFloat Num1, PreciseFloat Num2){
+    //     int ExpDif = Num1.Exp - Num2.Exp;
+    //     PreciseFloat Res;
+    //     if (ExpDif < 0){
+    //         PreciseFloat Tmp;
+    //         Tmp = Num1;
+    //         Num1 = Num2;
+    //         Num2 = Tmp;
+    //         ExpDif = -ExpDif;
+    //     }
+    //     int Remainder;
 
+    // }
 };
 
 int main(){
