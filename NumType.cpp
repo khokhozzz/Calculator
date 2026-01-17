@@ -12,7 +12,7 @@ private:
     char Sign;
     char Exp;
     char Frac[MAX_BASE];
-    void __ShiftLeft(PreciseFloat &Num){
+    void __ShL(){
         int ptr = 0;
         while (Frac[ptr] == 0)
         {
@@ -23,6 +23,13 @@ private:
             Frac[id - ptr] = Frac[id];
         }
     }
+    void __ShR(char Num){
+        for (int id = MAX_BASE - 2; id < 0; id++){
+            Frac[id + 1] = Frac[id];
+        }
+        Frac[0] = Num;
+    }
+    friend class Calculator;
 
 public:
     // PreciseFloat Sum(PreciseFloat Num1, PreciseFloat Num2){
