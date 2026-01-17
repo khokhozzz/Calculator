@@ -29,7 +29,7 @@ private:
         }
         Frac[0] = Num;
     }
-    friend class Calculator;
+    friend class BsOp;
 
 public:
     // PreciseFloat Sum(PreciseFloat Num1, PreciseFloat Num2){
@@ -46,7 +46,3 @@ public:
 
     // }
 };
-
-int main(){
-
-}
