@@ -33,63 +33,78 @@ private:
     }
     void __PrtInt(int Track0){
         for (int id = 0; id <= Track0; id++){
-            cout << Frac[id];
+            cout << (int) Frac[id];
         }
         cout << "*10^" << Exp - Track0;
     }
 
     void __PrtFloat(int Track0){
+        int IntPart = (Exp > 0 ? Exp : 0);
         for (int id = 0; id <= Exp; id ++){
-            cout << Frac[id];
+            cout << (int) Frac[id];
         }
         cout << '.';
-        for (int id = Exp + 1; id <= Track0; id ++){
-            cout << Frac[id];
+        for (int id = IntPart + 1; id <= Track0; id ++){
+            cout << (int) Frac[id];
         }
-        cout << "*10^" << Exp - Track0;
+        cout << "*10^" << (int) Exp;
     }
 
     friend class BsOp;
 
 public:
     PreciseFloat(){
-        Frac = new char [MAX_BASE + 1];
+        Exp = 0;
+        Frac = new char[MAX_BASE + 1];
+        memset(Frac, 0, MAX_BASE + 1);
     }
     ~PreciseFloat(){
         delete[] Frac;
     }
     void StrToNum(string Inp, int st, int ed, int dot){
-        // if dot = end => no dot
-        while (Inp[st] == '0')
-        {
-            st += 1;
+        int Sign = 1;
+        int main_id = st;
+        if (Inp[main_id] == '-'){
+            Sign = -1;
+            main_id ++;
         }
-        if (st == dot){
-            dot = ed + 1;
+        // if dot = end + 1 => no dot
+        while (Inp[main_id] == '0')
+        {
+            main_id ++;
+        }
+        if (main_id == dot){
+            main_id ++;
         }
         //For the case: 0.0000001
-        while (Inp[st] == '0'){
+        while (Inp[main_id] == '0'){
             Exp --;
-            st += 1;
+            main_id ++;
+            // dot = st;
         }
-        
-        int Sign = 1;
-        if (Inp[st] == '-'){
-            Sign = -1;
-            st += 1;
+        if (dot < main_id){
+            main_id --;
+            dot = main_id;
+            // main_id --;
         }
-        Frac[st] = Sign * (Inp[st] - 48); 
-        for (int id = st; id < dot; id ++){
-            Frac[id] = Inp[st] - 48;
+        for (int id = main_id + 1; id < dot; id ++){
+            Frac[id - main_id] = Inp[id] - 48;
+            Exp ++;
         }
+        // Frac[0] = Sign * (Inp[st] - 48);
         for (int id = dot + 1; id <= ed; id ++){
-            Frac[id] = Inp[st] - 48;
+            Frac[id - main_id - 1] = Inp[id] - 48;
         }
-        
+        if (Frac[0] == 0){
+            if (Sign == -1){
+            st ++;
+            }
+            Frac[0] = Sign * (int)(Inp[st] - 48);
+        }
     }
     void PrintNum(){
         int Track0 = MAX_BASE;
-        while (Frac[Track0])
+        while (Track0 > 0 && !Frac[Track0])
         {
             Track0 --;
         }
