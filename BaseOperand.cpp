@@ -11,6 +11,7 @@ using namespace std;
 class BsOp {
 public:
     PreciseFloat Add(const PreciseFloat &Num1, const PreciseFloat &Num2){
+        PreciseFloat Res;
         
     }
 };

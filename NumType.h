@@ -25,11 +25,11 @@ private:
             Frac[id - ptr] = Frac[id];
         }
     }
-    void __ShR(char Num){
-        for (int id = MAX_BASE - 2; id < 0; id++){
-            Frac[id + 1] = Frac[id];
+    void __ShR(int Disp){
+        for (int id = MAX_BASE - Disp - 1; id < 0; id++){
+            Frac[id + Disp] = Frac[id];
+            Frac[id] = 0;
         }
-        Frac[0] = Num;
     }
     void __PrtInt(int Track0){
         for (int id = 0; id <= Track0; id++){
