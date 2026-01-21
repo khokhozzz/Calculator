@@ -40,14 +40,22 @@ private:
 
     void __PrtFloat(int Track0){
         int IntPart = (Exp > 0 ? Exp : 0);
-        for (int id = 0; id <= Exp; id ++){
+        int id;
+        for (id = 0; id <= IntPart; id ++){
             cout << (int) Frac[id];
         }
-        cout << '.';
-        for (int id = IntPart + 1; id <= Track0; id ++){
+        if (Track0 != 0){
+            cout << '.';
+        }
+        for (id; id <= Track0; id ++){
             cout << (int) Frac[id];
         }
-        cout << "*10^" << (int) Exp;
+        if (Exp < 0){
+            cout << "*10^" << (int) Exp;
+        }
+        else {
+            cout << "*10^" << 0;
+        }
     }
 
     friend class BsOp;
@@ -63,44 +71,32 @@ public:
     }
     void StrToNum(string Inp, int st, int ed, int dot){
         int Sign = 1;
-        int main_id = st;
-        if (Inp[main_id] == '-'){
-            Sign = -1;
-            main_id ++;
-        }
-        // if dot = end + 1 => no dot
-        while (Inp[main_id] == '0')
-        {
-            main_id ++;
-        }
-        if (main_id == dot){
-            main_id ++;
-        }
-        //For the case: 0.0000001
-        while (Inp[main_id] == '0'){
-            Exp --;
-            main_id ++;
-            // dot = st;
-        }
-        if (dot < main_id){
-            main_id --;
-            dot = main_id;
-            // main_id --;
-        }
-        for (int id = main_id + 1; id < dot; id ++){
-            Frac[id - main_id] = Inp[id] - 48;
-            Exp ++;
-        }
-        // Frac[0] = Sign * (Inp[st] - 48);
-        for (int id = dot + 1; id <= ed; id ++){
-            Frac[id - main_id - 1] = Inp[id] - 48;
-        }
-        if (Frac[0] == 0){
-            if (Sign == -1){
+        int track_id = st;
+        if (Inp[st] == '-'){
             st ++;
-            }
-            Frac[0] = Sign * (int)(Inp[st] - 48);
+            Sign = -1;
         }
+        while (Inp[st] == '0'){
+            st ++;
+        }
+        int id;
+        for (id = st; id < dot; id ++){
+            Frac[id - st] = Inp[id] - 48;
+        }
+        int CntNumInFrac = id - st;
+        Exp = CntNumInFrac - 1;
+        id ++;
+        if (!CntNumInFrac){
+            while (Inp[id] == '0'){
+                id ++;
+                Exp --;
+            }
+        }
+        for (id; id <= ed; id++){
+            Frac[CntNumInFrac] = Inp[id] - 48;
+            CntNumInFrac ++;
+        }
+        MSD *= Sign;
     }
     void PrintNum(){
         int Track0 = MAX_BASE;
