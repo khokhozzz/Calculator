@@ -12,6 +12,7 @@ using namespace std;
 
 class PreciseFloat {
 private:
+    char Sign;
     char Exp;
     char *Frac;
     void __ShL(){
@@ -21,7 +22,7 @@ private:
             ptr ++;
         }
         Exp -= ptr;
-        for (int id = ptr; id <= MAX_BASE; id++){
+        for (int id = ptr; id < MAX_BASE; id++){
             Frac[id - ptr] = Frac[id];
         }
     }
@@ -33,7 +34,11 @@ private:
         }
         Exp += Disp;
     }
+    void __PrtSign(){
+        if (Sign == -1) cout << '-';
+    }
     void __PrtInt(int Track0){
+        __PrtSign();
         for (int id = 0; id <= Track0; id++){
             cout << (int) Frac[id];
         }
@@ -41,6 +46,7 @@ private:
     }
 
     void __PrtFloat(int Track0){
+        __PrtSign();
         int IntPart = (Exp > 0 ? Exp : 0);
         int id;
         for (id = 0; id <= IntPart; id ++){
@@ -64,15 +70,15 @@ private:
 
 public:
     PreciseFloat(){
+        Sign = 1;
         Exp = 0;
-        Frac = new char[MAX_BASE + 1];
-        memset(Frac, 0, MAX_BASE + 1);
+        Frac = new char[MAX_BASE];
+        memset(Frac, 0, MAX_BASE);
     }
     ~PreciseFloat(){
         delete[] Frac;
     }
     void StrToNum(string Inp, int st, int ed, int dot){
-        int Sign = 1;
         int track_id = st;
         if (Inp[st] == '-'){
             st ++;
@@ -98,10 +104,9 @@ public:
             Frac[CntNumInFrac] = Inp[id] - 48;
             CntNumInFrac ++;
         }
-        MSD *= Sign;
     }
     void PrintNum(){
-        int Track0 = MAX_BASE;
+        int Track0 = MAX_BASE - 1;
         while (Track0 > 0 && !Frac[Track0])
         {
             Track0 --;
