@@ -5,6 +5,7 @@
 #define ll long long int
 #define dd double
 #define MSD Frac[0] //MSD = most significant digit
+#define LSD Frac[MAX_BASE - 1] //LSD = least significant digit
 #define MAX_BASE 64
 #define MAX_CAL_LEN 1001
 

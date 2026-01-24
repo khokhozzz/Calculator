@@ -23,6 +23,31 @@ private:
         }
         return 0;
     }
+    void __Round(PreciseFloat Num, int Carry){
+        if (!Num.LSD){
+            Num.__ShR(1);
+            Num.MSD = Carry;
+            return;
+        }
+
+        int FuncCarry = 0;
+        if (Num.Frac[MAX_BASE - 1] >= 5){
+            FuncCarry = 1;
+        }
+        int id = MAX_BASE - 2;
+        int Tmp;
+        while(FuncCarry && id >= 0){
+            Tmp = FuncCarry + Num.Frac[id];
+            Num.Frac[id] += Tmp / 10;
+            FuncCarry = Tmp % 10;
+            id ++;
+        }
+        if (FuncCarry){
+
+        }
+        Num.__ShR(1);
+        Num.MSD = Carry + FuncCarry;
+    }
 
 public:
     PreciseFloat Add(const PreciseFloat &Num1, const PreciseFloat &Num2){
@@ -48,8 +73,7 @@ public:
             Carry = Temp / 10;
         }
         if (Carry != 0){
-            Res.__ShR(1);
-            Res.MSD = abs(Carry);
+            __Round(Res, abs(Carry));
         }
         else if (!Res.MSD){
             Res.__ShL();
