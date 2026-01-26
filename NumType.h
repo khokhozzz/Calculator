@@ -79,6 +79,39 @@ public:
     ~PreciseFloat(){
         delete[] Frac;
     }
+    //Copy Constructor: Copy toàn bộ dữ liệu của object (Deep Copy)
+    PreciseFloat(const PreciseFloat &Other){
+        this->Exp = Other.Exp;
+        this->Sign = Other.Sign;
+        this->Frac = new char[MAX_BASE];
+        memcpy(this->Frac, Other.Frac, MAX_BASE);
+    }
+    //Move constructor
+    PreciseFloat (PreciseFloat&& Other) noexcept {
+        this->Exp = Other.Exp;
+        this->Frac = Other.Frac;
+        this->Sign = Other.Sign;
+
+        Other.Frac = nullptr;
+    }
+
+    //Assignment Operator: Chạy khi dùng dấu =, như là A = B
+    //Copy Assignment
+    PreciseFloat& operator=(const PreciseFloat &Other){
+        this->Exp = Other.Exp;
+        this->Sign = Other.Sign;
+        memcpy(this->Frac, Other.Frac, MAX_BASE);
+        return *this;
+    }
+    //Move Assignment
+    PreciseFloat& operator=(PreciseFloat &&Other){
+        this->Exp = Other.Exp;
+        this->Frac = Other.Frac;
+        this->Sign = Other.Sign;
+
+        Other.Frac = nullptr;
+    }
+
     void StrToNum(string Inp, int st, int ed, int dot){
         int track_id = st;
         if (Inp[st] == '-'){
