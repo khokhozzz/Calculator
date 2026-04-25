@@ -16,6 +16,15 @@ private:
     char Sign;
     char Exp;
     char *Frac;
+    char __Compare(const PreciseFloat &Other) const {
+        if (Exp > Other.Exp) return 1;
+        if (Exp < Other.Exp) return -1;
+        for (int id = 0; id < MAX_BASE; id ++){
+            if (Frac[id] > Other.Frac[id]) return 1;
+            if (Frac[id] < Other.Frac[id]) return -1;
+        }
+        return 0;
+    }
     void __ShL(){
         int ptr = 0;
         while (Frac[ptr] == 0)
@@ -29,6 +38,7 @@ private:
     }
     void __ShR(int Disp){
         // Having problem with rounding number when Shifting
+        
         for (int id = MAX_BASE - Disp - 1; id < 0; id++){
             Frac[id + Disp] = Frac[id];
             Frac[id] = 0;
@@ -65,6 +75,126 @@ private:
         else {
             cout << "*10^" << 0;
         }
+    }
+    char* __sumFrac(char* frac1, char* frac2, int left, int right) const{
+        char* newFrac = new char[right - left + 1];
+        char carry = 0;
+        char tmp;
+        for (int digit = right; digit > left; digit--){
+            tmp = frac1[digit] + frac2[digit] + carry;
+            newFrac[digit] = tmp % 10;
+            carry = tmp / 10;
+        }
+        newFrac[0] = frac1[0] + frac2[0] + carry;
+        return newFrac;
+    }
+
+    char* __subFrac(char* higherFrac, char* lowerFrac, int left, int right) const{
+        char* newFrac = new char[right - left + 1];
+        char carry = 0;
+        char tmp;
+        for (int digit = right; digit > left; digit--){
+            tmp = 10 + higherFrac[digit] - lowerFrac[digit] - carry;
+            newFrac[digit] = tmp % 10;
+            carry = 1 - tmp / 10;
+        }
+        newFrac[0] = higherFrac[0] + lowerFrac[0] + carry;
+        return newFrac;
+    }
+
+    char* __sumTwoHalf(char* frac, int left, int right) const{
+        int half = (left + right + 1) / 2;
+        char* sum = new char[half];
+        char tmp;
+        char carry = 0;
+        for (int digit = half - 1; digit > 0; digit--){
+            tmp = frac[digit] + frac[digit + half] + carry;
+            sum[digit] = tmp % 10;
+            carry = tmp / 10;
+        }
+        sum[0] = frac[0] + frac[half] + carry;
+        return sum;
+    }
+
+    void __sumDiffSize(char* largeFrac, char* smallFrac, int bigSize, int smallSize, int exp) const{
+        char tmp;
+        char carry = 0;
+        int digit;
+        for (digit = smallSize - 1; digit > -1; digit ++){
+            tmp = largeFrac[bigSize - (smallSize - digit) - exp] + smallFrac[digit] + carry;
+            largeFrac[digit] = tmp % 10;
+            carry = tmp / 10;
+        }
+        digit = bigSize - smallSize - exp - 1;
+        while(digit > 0 && !carry){
+            tmp = largeFrac[digit] + carry;
+            largeFrac[digit] = tmp % 10;
+            carry = tmp / 10;
+            digit--;
+        }
+    }
+
+
+    char* __sumProduct(char* src1, char* src2, int left, int right) const{
+        int size = right - left + 1;
+        char* frac1 = __sumTwoHalf(src1, left, right);
+        char* frac2 = __sumTwoHalf(src2, left, right);
+        char* newFrac = new char[size];
+        char* multiFrac, * sumFrac;
+        char carry1, carry2;
+        carry1 = frac1[0] / 10; carry2 = frac2[0] / 10;
+        if (carry1){
+            __sumDiffSize(newFrac, frac1, size, size / 2, size / 2);
+        }
+        if (carry2){
+            __sumDiffSize(newFrac, frac2, size, size / 2, size / 2);
+        }
+        if (carry1 && carry2) newFrac[0] += 10;
+        delete[] frac1, frac2;
+        multiFrac = __multiFrac(frac1, frac2, 0, size / 2 - 1);
+        sumFrac = __sumFrac(newFrac, multiFrac, 0, size - 1);
+        delete[]  newFrac, multiFrac;
+        return sumFrac;
+    }
+
+    char* __multiFrac(char* src1, char* src2, int left, int right) const{
+        if (left - right == 1){
+            char* res = new char[2];
+            res[1] = src1[0] * src2[0] % 10;
+            res[0] = src1[0] * src2[0] / 10;
+            return res;
+        }
+        char* highProduct = __multiFrac(src1, src2, left, right/2);
+        char* lowProduct = __multiFrac(src1, src2, right/2 + 1, right);
+        char* sumProduct = __sumProduct(src1, src2, left, right);
+        int size = right - left + 1;
+        char* res = new char[size * 2];
+        __subFrac(sumProduct, highProduct, 0, size - 1);
+        __subFrac(sumProduct, lowProduct, 0, size - 1);
+        __sumDiffSize(res, sumProduct, size * 2, size, size / 2);
+        __sumDiffSize(res, highProduct, size * 2, size, size);
+        __sumDiffSize(res, lowProduct, size * 2, size, 0);
+        delete[] highProduct, lowProduct, sumProduct;
+        return res;
+    }
+
+    PreciseFloat __multiply(const PreciseFloat &other) const{
+        PreciseFloat NewFloat;
+        NewFloat.Exp = this->Exp + other.Exp;
+        NewFloat.Sign = this->Sign * other.Sign;
+        char* fracDoubleSize = __multiFrac(this->Frac, other.Frac, 0, MAX_BASE - 1);
+        unsigned char firstDigit_id = 0;
+        while (!fracDoubleSize[firstDigit_id] && firstDigit_id < MAX_BASE){
+            firstDigit_id ++;
+        }
+        char carry = 0;
+        if (firstDigit_id < MAX_BASE) carry = (fracDoubleSize[firstDigit_id + MAX_BASE] <= 5 ? 0 : 1);
+        NewFloat.Frac = new char[MAX_BASE];
+        for (char digit = firstDigit_id + MAX_BASE - 1; digit >= firstDigit_id; digit --){
+            NewFloat.Frac[digit - firstDigit_id] = fracDoubleSize[digit];
+        }
+        NewFloat.__ShL();
+        delete[] fracDoubleSize;
     }
 
     friend class BsOp;
@@ -110,6 +240,11 @@ public:
         this->Sign = Other.Sign;
 
         Other.Frac = nullptr;
+    }
+    
+    PreciseFloat operator*(const PreciseFloat& other) const{
+        PreciseFloat result = __multiply(other);
+        return result;
     }
 
     void StrToNum(string Inp, int st, int ed, int dot){
