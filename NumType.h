@@ -195,6 +195,7 @@ private:
         }
         NewFloat.__ShL();
         delete[] fracDoubleSize;
+        return NewFloat;
     }
 
     friend class BsOp;
@@ -235,11 +236,14 @@ public:
     }
     //Move Assignment
     PreciseFloat& operator=(PreciseFloat &&Other){
+        if (this == &Other) return *this;
         this->Exp = Other.Exp;
         this->Frac = Other.Frac;
         this->Sign = Other.Sign;
 
         Other.Frac = nullptr;
+
+        return *this;
     }
     
     PreciseFloat operator*(const PreciseFloat& other) const{
