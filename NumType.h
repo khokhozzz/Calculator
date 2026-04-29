@@ -134,13 +134,13 @@ private:
             carry = tmp / 10;
         }
         digit = bigSize - smallSize - exp - 1;
-        while(digit > 0 && !carry){
+        while(digit > 0 && carry){
             tmp = largeFrac[digit] + carry;
             largeFrac[digit] = tmp % 10;
             carry = tmp / 10;
             digit--;
         }
-        largeFrac[0] += carry;
+        largeFrac[0] += carry * 10;
     }
 
 
@@ -148,21 +148,19 @@ private:
         int size = right - left + 1;
         char* frac1 = __sumTwoHalf(src1, left, right);
         char* frac2 = __sumTwoHalf(src2, left, right);
-        // xuatMang(frac1, size/2);
-        // xuatMang(frac2, size/2);
         char* newFrac = new char[size];
         memset(newFrac, 0, size);
         char* multiFrac, * sumFrac;
         char carry1, carry2;
         carry1 = frac1[0] / 10; carry2 = frac2[0] / 10;
+        frac1[0] %= 10;
+        frac2[0] %= 10;
         if (carry1){
             __sumDiffSize(newFrac, frac1, size, size / 2, size / 2);
         }
-        xuatMang(newFrac, size);
         if (carry2){
             __sumDiffSize(newFrac, frac2, size, size / 2, size / 2);
         }
-        // xuatMang(newFrac, size);
         if (carry1 && carry2) newFrac[0] += 10;
         multiFrac = __multiFrac(frac1, frac2, 0, size / 2 - 1);
         delete[] frac1, frac2;
@@ -189,10 +187,6 @@ private:
         char* lowProduct = __multiFrac(src1, src2, mid + 1, right);
         char* sumProduct = __sumProduct(src1, src2, left, right);
         int size = right - left + 1;
-        // cout << "___________________________\n";
-        // xuatMang(highProduct, size);
-        // xuatMang(lowProduct, size);
-        // xuatMang(sumProduct, size);
         char* res = new char[size * 2];
         memset(res, 0, size * 2);
         sumProduct = __subFrac(sumProduct, highProduct, 0, size - 1);
@@ -202,9 +196,6 @@ private:
         __sumDiffSize(res, lowProduct, size * 2, size, 0);
 
         delete[] highProduct, lowProduct, sumProduct;
-        
-        // xuatMang(res, size * 2);
-
         return res;
     }
 
