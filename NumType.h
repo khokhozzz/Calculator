@@ -11,6 +11,13 @@
 
 using namespace std;
 
+void xuatMang(auto arr[], int n) {
+    for (int i = 0; i < n; i++) {
+        cout << (int)arr[i] << ' ';
+    }
+    cout << endl;
+}
+
 class PreciseFloat {
 private:
     char Sign;
@@ -98,21 +105,22 @@ private:
             newFrac[digit] = tmp % 10;
             carry = 1 - tmp / 10;
         }
-        newFrac[0] = higherFrac[0] + lowerFrac[0] + carry;
+        newFrac[0] = higherFrac[0] - lowerFrac[0] - carry;
         return newFrac;
     }
 
     char* __sumTwoHalf(char* frac, int left, int right) const{
-        int half = (left + right + 1) / 2;
+        int half = (right - left + 1) / 2;
         char* sum = new char[half];
+        memset(sum, 0, half);
         char tmp;
         char carry = 0;
         for (int digit = half - 1; digit > 0; digit--){
-            tmp = frac[digit] + frac[digit + half] + carry;
+            tmp = frac[left + digit] + frac[right - half + digit + 1] + carry;
             sum[digit] = tmp % 10;
             carry = tmp / 10;
         }
-        sum[0] = frac[0] + frac[half] + carry;
+        sum[0] = frac[left] + frac[left + half] + carry;
         return sum;
     }
 
@@ -120,9 +128,9 @@ private:
         char tmp;
         char carry = 0;
         int digit;
-        for (digit = smallSize - 1; digit > -1; digit ++){
-            tmp = largeFrac[bigSize - (smallSize - digit) - exp] + smallFrac[digit] + carry;
-            largeFrac[digit] = tmp % 10;
+        for (digit = 1; digit <= smallSize; digit ++){
+            tmp = largeFrac[bigSize - digit - exp] + smallFrac[smallSize - digit] + carry;
+            largeFrac[bigSize - digit - exp] = tmp % 10;
             carry = tmp / 10;
         }
         digit = bigSize - smallSize - exp - 1;
@@ -132,6 +140,7 @@ private:
             carry = tmp / 10;
             digit--;
         }
+        largeFrac[0] += carry;
     }
 
 
@@ -139,61 +148,81 @@ private:
         int size = right - left + 1;
         char* frac1 = __sumTwoHalf(src1, left, right);
         char* frac2 = __sumTwoHalf(src2, left, right);
+        // xuatMang(frac1, size/2);
+        // xuatMang(frac2, size/2);
         char* newFrac = new char[size];
+        memset(newFrac, 0, size);
         char* multiFrac, * sumFrac;
         char carry1, carry2;
         carry1 = frac1[0] / 10; carry2 = frac2[0] / 10;
         if (carry1){
             __sumDiffSize(newFrac, frac1, size, size / 2, size / 2);
         }
+        xuatMang(newFrac, size);
         if (carry2){
             __sumDiffSize(newFrac, frac2, size, size / 2, size / 2);
         }
+        // xuatMang(newFrac, size);
         if (carry1 && carry2) newFrac[0] += 10;
-        delete[] frac1, frac2;
         multiFrac = __multiFrac(frac1, frac2, 0, size / 2 - 1);
+        delete[] frac1, frac2;
         sumFrac = __sumFrac(newFrac, multiFrac, 0, size - 1);
         delete[]  newFrac, multiFrac;
         return sumFrac;
     }
 
     char* __multiFrac(char* src1, char* src2, int left, int right) const{
-        if (left - right == 1){
-            char* res = new char[2];
-            res[1] = src1[0] * src2[0] % 10;
-            res[0] = src1[0] * src2[0] / 10;
+        if (right - left == 1){
+            char* res = new char[4];
+            memset(res, 0, 4);
+            int tmp = (100 * (src1[left] * src2[left]) + 10 * (src1[left] * src2[right] + src1[right] * src2[left]) + src1[right] * src2[right]);
+            char digit = 3;
+            while (tmp !=0){
+                res[digit] = tmp % 10;
+                tmp /= 10;
+                digit --;
+            }
             return res;
         }
-        char* highProduct = __multiFrac(src1, src2, left, right/2);
-        char* lowProduct = __multiFrac(src1, src2, right/2 + 1, right);
+        int mid = (left + right) / 2;
+        char* highProduct = __multiFrac(src1, src2, left, mid);
+        char* lowProduct = __multiFrac(src1, src2, mid + 1, right);
         char* sumProduct = __sumProduct(src1, src2, left, right);
         int size = right - left + 1;
+        // cout << "___________________________\n";
+        // xuatMang(highProduct, size);
+        // xuatMang(lowProduct, size);
+        // xuatMang(sumProduct, size);
         char* res = new char[size * 2];
-        __subFrac(sumProduct, highProduct, 0, size - 1);
-        __subFrac(sumProduct, lowProduct, 0, size - 1);
+        memset(res, 0, size * 2);
+        sumProduct = __subFrac(sumProduct, highProduct, 0, size - 1);
+        sumProduct = __subFrac(sumProduct, lowProduct, 0, size - 1);
         __sumDiffSize(res, sumProduct, size * 2, size, size / 2);
         __sumDiffSize(res, highProduct, size * 2, size, size);
         __sumDiffSize(res, lowProduct, size * 2, size, 0);
+
         delete[] highProduct, lowProduct, sumProduct;
+        
+        // xuatMang(res, size * 2);
+
         return res;
     }
 
     PreciseFloat __multiply(const PreciseFloat &other) const{
         PreciseFloat NewFloat;
-        NewFloat.Exp = this->Exp + other.Exp;
+        NewFloat.Exp = this->Exp + other.Exp + 1;
         NewFloat.Sign = this->Sign * other.Sign;
         char* fracDoubleSize = __multiFrac(this->Frac, other.Frac, 0, MAX_BASE - 1);
-        unsigned char firstDigit_id = 0;
-        while (!fracDoubleSize[firstDigit_id] && firstDigit_id < MAX_BASE){
+        int firstDigit_id = 0;
+        if (fracDoubleSize[0] == 0){
             firstDigit_id ++;
+            NewFloat.Exp --;
         }
         char carry = 0;
         if (firstDigit_id < MAX_BASE) carry = (fracDoubleSize[firstDigit_id + MAX_BASE] <= 5 ? 0 : 1);
-        NewFloat.Frac = new char[MAX_BASE];
         for (char digit = firstDigit_id + MAX_BASE - 1; digit >= firstDigit_id; digit --){
             NewFloat.Frac[digit - firstDigit_id] = fracDoubleSize[digit];
         }
-        NewFloat.__ShL();
         delete[] fracDoubleSize;
         return NewFloat;
     }
@@ -244,6 +273,59 @@ public:
         Other.Frac = nullptr;
 
         return *this;
+    }
+    PreciseFloat(const char* numStr){
+        Frac = new char[MAX_BASE];
+        memset(Frac, 0, MAX_BASE);
+        int digit = 0;
+        if (numStr[digit] == '-'){
+            Sign = -1;
+            digit ++;
+        }
+        else Sign = 1;
+        int fracId = 0;
+        int dotId = -1;
+        int zeroBoundary = digit;
+        char carry;
+        while (numStr[zeroBoundary] == '0' || numStr[zeroBoundary] == '.')
+        {
+            if (numStr[zeroBoundary] == '.') dotId = zeroBoundary;
+            zeroBoundary ++;
+        }
+        digit = zeroBoundary;
+        while (numStr[digit] != '\0' && fracId < MAX_BASE){
+            if (numStr[digit] == '.'){
+                dotId = digit;
+            }
+            else{
+                Frac[fracId] = numStr[digit] - '0';
+                fracId ++;
+            }
+            digit++;
+        }
+        //integer
+        if (dotId == -1){
+            Exp = digit - zeroBoundary - 1;
+        }
+        //float
+        else{
+            Exp = dotId - zeroBoundary - (dotId <= zeroBoundary ? 0 : 1); // .xxx/0.xxx (.2/0.003234) and xxx.xxx (123.456)
+        }
+        //ASCII of '\0' is 0. Therefore we can consider it as 5 first digits
+        if (fracId < MAX_BASE || numStr[digit] < '5'){
+            return;
+        }
+        else carry = 1;
+        char tmp;
+        for (digit = MAX_BASE - 1; digit > 0; digit --){
+            tmp = Frac[digit] + carry;
+            Frac[digit - 1] += tmp % 10;
+            carry = tmp / 10;
+        }
+        if (Frac[0] > 9){
+            Frac[0] %= 10;
+            Exp ++;
+        }
     }
     
     PreciseFloat operator*(const PreciseFloat& other) const{
