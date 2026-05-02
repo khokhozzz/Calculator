@@ -156,9 +156,9 @@ private:
         }
         if (carry1 && carry2) newFrac[0] += 10;
         multiFrac = __multiFrac(frac1, frac2, 0, size / 2 - 1);
-        delete[] frac1, frac2;
+        delete[] frac1; delete[] frac2;
         sumFrac = __sumFrac(newFrac, multiFrac, 0, size - 1);
-        delete[]  newFrac, multiFrac;
+        delete[] newFrac; delete[] multiFrac;
         return sumFrac;
     }
 
@@ -182,13 +182,17 @@ private:
         int size = right - left + 1;
         char* res = new char[size * 2];
         memset(res, 0, size * 2);
+        char* tmp = sumProduct;
         sumProduct = __subFrac(sumProduct, highProduct, 0, size - 1);
+        delete[] tmp;
+        tmp = sumProduct;
         sumProduct = __subFrac(sumProduct, lowProduct, 0, size - 1);
+        delete[] tmp;
         __sumDiffSize(res, sumProduct, size * 2, size, size / 2);
         __sumDiffSize(res, highProduct, size * 2, size, size);
         __sumDiffSize(res, lowProduct, size * 2, size, 0);
 
-        delete[] highProduct, lowProduct, sumProduct;
+        delete[] highProduct; delete[] lowProduct; delete[] sumProduct;
         return res;
     }
 
