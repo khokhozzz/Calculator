@@ -321,33 +321,6 @@ public:
         return result;
     }
 
-    void StrToNum(string Inp, int st, int ed, int dot){
-        int track_id = st;
-        if (Inp[st] == '-'){
-            st ++;
-            Sign = -1;
-        }
-        while (Inp[st] == '0'){
-            st ++;
-        }
-        int id;
-        for (id = st; id < dot; id ++){
-            Frac[id - st] = Inp[id] - 48;
-        }
-        int CntNumInFrac = id - st;
-        Exp = CntNumInFrac - 1;
-        id ++;
-        if (!CntNumInFrac){
-            while (Inp[id] == '0'){
-                id ++;
-                Exp --;
-            }
-        }
-        for (id; id <= ed; id++){
-            Frac[CntNumInFrac] = Inp[id] - 48;
-            CntNumInFrac ++;
-        }
-    }
     void PrintNum(){
         int Track0 = MAX_BASE - 1;
         while (Track0 > 0 && !Frac[Track0])
