@@ -14,7 +14,7 @@ using namespace std;
 class PreciseFloat {
 private:
     char Sign;
-    char Exp;
+    int Exp;
     char *Frac;
     char __Compare(const PreciseFloat &Other) const {
         if (Exp > Other.Exp) return 1;
@@ -265,53 +265,57 @@ public:
     PreciseFloat(const char* numStr){
         Frac = new char[MAX_BASE];
         memset(Frac, 0, MAX_BASE);
-        int digit = 0;
+        int digit = 0, fracId = 0, dotId = -1;
         if (numStr[digit] == '-'){
             Sign = -1;
             digit ++;
         }
         else Sign = 1;
-        int fracId = 0;
-        int dotId = -1;
-        int zeroBoundary = digit;
-        char carry;
-        while (numStr[zeroBoundary] == '0' || numStr[zeroBoundary] == '.')
-        {
+        char tempFrac[MAX_BASE + 1];
+        tempFrac[MAX_BASE] = 0;
+        int zeroBoundary = 0;
+
+        while (numStr[zeroBoundary] == '0' || numStr[zeroBoundary] == '.'){
             if (numStr[zeroBoundary] == '.') dotId = zeroBoundary;
             zeroBoundary ++;
         }
         digit = zeroBoundary;
-        while (numStr[digit] != '\0' && fracId < MAX_BASE){
+        while (numStr[digit] != '\0' && fracId <= MAX_BASE){
             if (numStr[digit] == '.'){
                 dotId = digit;
             }
             else{
-                Frac[fracId] = numStr[digit] - '0';
+                tempFrac[fracId] = numStr[digit] - '0';
                 fracId ++;
             }
-            digit++;
+            digit ++;
         }
-        //integer
+        if (dotId == -1){
+            while (numStr[digit] != '\0' && numStr[digit] != '.')
+            {
+                digit ++;
+            }
+        }
         if (dotId == -1){
             Exp = digit - zeroBoundary - 1;
         }
-        //float
         else{
-            Exp = dotId - zeroBoundary - (dotId <= zeroBoundary ? 0 : 1); // .xxx/0.xxx (.2/0.003234) and xxx.xxx (123.456)
+            Exp = dotId - zeroBoundary - (dotId <= zeroBoundary ? 0 : 1);
         }
-        //ASCII of '\0' is 0. Therefore we can consider it as 5 first digits
-        if (fracId < MAX_BASE || numStr[digit] < '5'){
-            return;
+        char carry = 0;
+        if (tempFrac[MAX_BASE] >= 5){
+            carry = 1;
         }
-        else carry = 1;
         char tmp;
-        for (digit = MAX_BASE - 1; digit > 0; digit --){
-            tmp = Frac[digit] + carry;
-            Frac[digit - 1] += tmp % 10;
+        digit = (digit >= MAX_BASE? MAX_BASE - 1 : digit - 1);
+        for (digit; digit > 0; digit --){
+            tmp = tempFrac[digit] + carry;
+            Frac[digit] = tmp % 10;
             carry = tmp / 10;
         }
-        if (Frac[0] > 9){
-            Frac[0] %= 10;
+        Frac[0] = tempFrac[0];
+        if (Frac[0] + carry == 10){
+            Frac[0] = 1;
             Exp ++;
         }
     }
